@@ -1,0 +1,71 @@
+<!-- Here lies the base for my future templates in reporting module. The base includes Sidebar, as well as a frame for main content-->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    {% block title %}
+        <title>Document</title>
+    {% endblock %}
+</head>
+<body>
+    <div class="main-container">
+        <div class="navcontainer">
+            <nav class="nav">
+                <div class="nav-upper-options">
+                        {% block logo %}
+                            <a href="/" class="brand-link">
+                                {% block logo_text %}
+                                    <span class="brand-text font-weight-light">AMADA</span>
+                                {% endblock %}
+                            </a>
+                        {% endblock %}
+                    <div class="nav-option">
+                        <img src="https://media.geeksforgeeks.org/wp-content/uploads/20221210182148/Untitled-design-(29).png"
+                            class="nav-img" alt="dashboard" />
+                        <a href="/">Dashboard</a>
+                    </div>
+
+
+                    <div class="nav-option">
+                        <img src="https://media.geeksforgeeks.org/wp-content/uploads/20221210183320/5.png"
+                            class="nav-img" alt="report" />
+                        <a href="/reporting">Add Report</a>
+                    </div>
+
+
+                    <div class="nav-option">
+                        <img src="https://media.geeksforgeeks.org/wp-content/uploads/20221210183323/10.png"
+                            class="nav-img" alt="blog" />
+                        <a href="/reporting-statistics">Report Statistics</a>
+                    </div>
+
+                    <div class="nav-option">
+                        <img src="https://media.geeksforgeeks.org/wp-content/uploads/20221210183320/4.png"
+                            class="nav-img" alt="settings" />
+                        <a href="/settings">Settings</a>
+                    </div>
+
+                    <div class="nav-option">
+                        <img src="https://media.geeksforgeeks.org/wp-content/uploads/20221210183321/7.png"
+                            class="nav-img" alt="logout" />
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <div class="main">
+            {% block content %}
+
+            {% endblock %}
+            
+
+        </div>
+    </div>
+
+    <script src="{% static 'script.js' %}"></script>
+</body>
+
+</html>
