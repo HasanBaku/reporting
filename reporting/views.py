@@ -7,3 +7,9 @@ def members(request):
 
 def reports(request):
     return render(request, 'reporting/reporting.html')
+
+def report_statistics(request):
+    return render(request, 'reporting/report_statistics.html')  
+
+def settings(request):
+    return render(request, 'reporting/settings.html')
