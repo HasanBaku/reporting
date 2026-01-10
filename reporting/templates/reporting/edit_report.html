@@ -1,0 +1,162 @@
+{% extends "sceleton/base.html" %}
+
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h2 class="font-weight-bold">
+      {{ report.department }} — {{ report.period }}
+    </h2>
+    <p class="text-muted">
+      Fill in the required metrics below. Mandatory fields cannot be removed.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <!-- METRICS CARD -->
+    <div class="card card-outline card-primary">
+      <div class="card-header d-flex justify-content-between">
+        <h3 class="card-title">Metrics</h3>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="add-row">
+          <i class="fas fa-plus"></i>Add field
+        </button>
+      </div>
+
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="thead-light">
+            <tr>
+              <th>Field</th>
+              <th style="width:120px">Value</th>
+              <th style="width:120px">Unit</th>
+              <th>Comment</th>
+              <th style="width:80px">Action</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-table">
+            {% for form in formset %}
+            <tr data-required="{{ form.instance.is_required|yesno:'1,0' }}">
+              <td>
+                {{ form.name }}
+                {% if form.instance.is_required %}
+                  <span class="badge badge-danger ml-1">Required</span>
+                {% endif %}
+              </td>
+              <td>{{ form.value }}</td>
+              <td>{{ form.unit }}</td>
+              <td>{{ form.comment }}</td>
+              <td class="text-center">
+                {% if not form.instance.is_required %}
+                    <button type="button" class="btn btn-sm btn-danger delete-row">
+                    <i class="fas fa-trash"></i>
+                    </button>
+                    {{ form.DELETE }}   {# 👈 REQUIRED #}
+                {% else %}
+                    <i class="fas fa-lock text-muted"></i>
+                {% endif %}
+                {{ form.id }}
+                </td>
+
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <h3 class="card-title">Additional Notes</h3>
+      </div>
+      <div class="card-body">
+        {{ report_form.notes }}
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="mt-4 d-flex justify-content-between">
+      <div class="mt-4 d-flex justify-content-between">
+        <button type="submit" name="action" value="save"
+                class="btn btn-success btn-lg">
+            <i class="fas fa-save"></i> Save Draft
+        </button>
+
+        <button type="submit" name="action" value="submit"
+                class="btn btn-danger btn-lg"
+                onclick="return confirm('Submit report? You will not be able to edit it later.')">
+            <i class="fas fa-paper-plane"></i> Submit Report
+        </button>
+        </div>
+    </div>
+  </form>
+</div>
+<script>
+(function () {
+  const addBtn = document.getElementById("add-row");
+  const table = document.getElementById("metrics-table");
+  const totalForms = document.querySelector("[name$='-TOTAL_FORMS']");
+
+  function updateTotalForms(delta) {
+    totalForms.value = parseInt(totalForms.value) + delta;
+  }
+
+  addBtn.addEventListener("click", () => {
+    const index = parseInt(totalForms.value);
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>
+            <input type="text" name="entries-${index}-name" class="form-control" required>
+        </td>
+        <td>
+            <input type="number" step="0.01" name="entries-${index}-value" class="form-control" value="0">
+        </td>
+        <td>
+            <input type="text" name="entries-${index}-unit" class="form-control">
+        </td>
+        <td>
+            <input type="text" name="entries-${index}-comment" class="form-control">
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-danger delete-row">
+            <i class="fas fa-trash"></i>
+            </button>
+
+            <!-- REQUIRED HIDDEN FIELDS -->
+            <input type="hidden" name="entries-${index}-id">
+            <input type="hidden" name="entries-${index}-sort_order" value="${index}">
+            <input type="checkbox" name="entries-${index}-DELETE" style="display:none">
+        </td>
+        `;
+
+
+    table.appendChild(row);
+    updateTotalForms(1);
+  });
+
+  table.addEventListener("click", (e) => {
+    const btn = e.target.closest(".delete-row");
+    if (!btn) return;
+
+    const row = btn.closest("tr");
+    const deleteInput = row.querySelector("input[name$='-DELETE']");
+
+    if (deleteInput) {
+        deleteInput.checked = true;     // ✅ mark for deletion
+        row.style.display = "none";     // hide visually
+    }
+    });
+
+})();
+</script>
+
+
+{% endblock %}
+

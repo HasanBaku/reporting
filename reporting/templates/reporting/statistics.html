@@ -1,0 +1,173 @@
+{% extends "sceleton/base.html" %}
+{% load static %}
+{% load reporting_extras %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="mb-0">Reporting Statistics</h2>
+      <p class="text-muted mb-0">Submission matrix and quarterly summary by department.</p>
+    </div>
+
+    <form method="get" class="d-flex align-items-center">
+      <label class="mr-2 mb-0 text-muted">Year</label>
+      <select name="year" class="form-control form-control-sm" onchange="this.form.submit()">
+        {% for y in years %}
+          <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+      <noscript class="ml-2">
+        <button class="btn btn-sm btn-primary">Go</button>
+      </noscript>
+    </form>
+  </div>
+
+  <!-- Legend -->
+  <div class="card card-outline card-secondary mb-3">
+    <div class="card-body py-2 d-flex flex-wrap align-items-center">
+      <span class="mr-3 text-muted">Legend:</span>
+
+      <span class="badge badge-success mr-2">Submitted</span>
+      <span class="badge badge-warning mr-2">Draft</span>
+      <span class="badge badge-danger mr-2">Missing</span>
+
+      <span class="ml-4 mr-3 text-muted">Quarter:</span>
+      <span class="badge badge-success mr-2">Complete</span>
+      <span class="badge badge-info mr-2">Partial</span>
+      <span class="badge badge-secondary mr-2">Empty</span>
+
+      <span class="ml-4 text-muted">Tip: click a month cell to open that report.</span>
+    </div>
+  </div>
+
+  <!-- Matrix -->
+  <div class="card card-outline card-primary">
+    <div class="card-header">
+      <h3 class="card-title mb-0">Monthly Submission Matrix ({{ year }})</h3>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive" style="max-height: 70vh;">
+        <table class="table table-bordered table-hover mb-0 text-center stats-table">
+          <thead class="thead-light">
+            <tr>
+              <th class="sticky-col text-left" style="min-width: 220px;">Department</th>
+
+              {% for m in months_range %}
+                <th style="min-width: 70px;">
+                  {{ month_names|get_item:m }}
+
+                </th>
+              {% endfor %}
+
+              <th style="min-width: 70px;">Q1</th>
+              <th style="min-width: 70px;">Q2</th>
+              <th style="min-width: 70px;">Q3</th>
+              <th style="min-width: 70px;">Q4</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td class="sticky-col text-left font-weight-bold">
+                <a href="{% url 'reporting:department_statistics' row.department.id %}?year={{ year }}"
+                    class="text-dark department-link">
+                    {{ row.department.name }}
+                </a>
+                </td>
+
+
+                <!-- Months -->
+                {% for m in months_range %}
+                    {% with cell=row.months|get_item:m %}
+                        <td>
+                        {% if cell.state == "submitted" %}
+                            <a href="{% url 'reporting:edit_report' cell.report_id %}"
+                            class="badge badge-success text-decoration-none">
+                            ✓
+                            </a>
+                        {% elif cell.state == "draft" %}
+                            <a href="{% url 'reporting:edit_report' cell.report_id %}"
+                            class="badge badge-warning text-decoration-none">
+                            Draft
+                            </a>
+                        {% else %}
+                            <span class="badge badge-danger">—</span>
+                        {% endif %}
+                        </td>
+                    {% endwith %}
+                    {% endfor %}
+
+                <!-- Quarters -->
+                {% for q in quarters_range %}
+                    {% with qcell=row.quarters|get_item:q %}
+                        <td>
+                        {% if qcell.state == "complete" and qcell.report_id %}
+                            <a href="{% url 'reporting:view_quarterly_report' qcell.report_id %}"
+                            class="badge badge-success text-decoration-none">
+                            {{ qcell.label }}
+                            </a>
+                        {% elif qcell.state == "partial" %}
+                            <span class="badge badge-info">{{ qcell.label }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ qcell.label }}</span>
+                        {% endif %}
+                        </td>
+                    {% endwith %}
+                    {% endfor %}
+
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="17" class="text-muted py-4">
+                  No departments found.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional: Quick Notes -->
+  <div class="card mt-3">
+    <div class="card-body">
+      <ul class="mb-0 text-muted">
+        <li><b>Submitted</b> means the report is finalized and locked.</li>
+        <li><b>Draft</b> means it exists but hasn’t been submitted yet.</li>
+        <li><b>Missing</b> means no report exists for that department/month.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  /* Sticky first column for wide tables */
+  .stats-table .sticky-col {
+    position: sticky;
+    left: 0;
+    background: #fff;
+    z-index: 2;
+  }
+
+  .stats-table thead .sticky-col {
+    z-index: 3;
+  }
+
+  /* make table feel less cramped */
+  .stats-table td, .stats-table th {
+    vertical-align: middle;
+  }
+
+  /* badges clickable cleanly */
+  .text-decoration-none {
+    text-decoration: none !important;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "sceleton/base.html" %}
+
+{% load static %}
+
+
+{% block content %}
+<h2>Select period ({{ period_type|title }})</h2>
+
+<form method="get">
+  <input type="hidden" name="period" value="1" />
+  <div class="row">
+    <div class="col-md-3">{{ period_form.period_type }}</div>
+    <div class="col-md-3">{{ period_form.year }}</div>
+    <div class="col-md-3">{{ period_form.month }}</div>
+    <div class="col-md-3">{{ period_form.quarter }}</div>
+  </div>
+  <p class="text-muted mt-2">
+    For Monthly: set month (1..12), leave quarter empty. For Quarterly: set quarter (1..4), leave month empty.
+  </p>
+  <button class="btn btn-primary mt-2">Create / Open report</button>
+</form>
+{% endblock %}

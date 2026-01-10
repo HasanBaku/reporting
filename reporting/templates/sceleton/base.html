@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+    {% block title_outer %}
+        <title>{% block title %}{{ site.name|default:"Reporting Platform" }}{% endblock %}</title>
+    {% endblock %}
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+          crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    {% block stylesheets %}{% endblock %}
+    
+    <style>
+        :root {
+            --primary-color: #1caaac;
+            --primary-dark: #15888a;
+            --primary-light: #24c8ca;
+            --sidebar-width: 250px;
+            --sidebar-collapsed-width: 70px;
+            --header-height: 60px;
+            --content-padding: 1.5rem;
+            --transition-speed: 0.3s;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Mobile Menu Toggle Button */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1050;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-speed);
+        }
+
+        .mobile-menu-toggle:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mobile-menu-toggle i {
+            font-size: 1.2rem;
+        }
+
+        /* Content Wrapper */
+        .content-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left var(--transition-speed);
+            max-width: 85%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 2rem;
+        }
+
+        .sidebar-collapsed .content-wrapper {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+       
+
+        /* Content Section */
+        .content {
+            flex: 1;
+            padding: 0 var(--content-padding) var(--content-padding);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: flex;
+            }
+
+            .content-wrapper {
+                margin-left: 0;
+            }
+
+            .sidebar-open .content-wrapper {
+                margin-left: 0;
+            }
+
+            .content-header {
+                padding: 1.5rem 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .content-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 0 1rem 1rem;
+            }
+
+            :root {
+                --content-padding: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content-header h1 {
+                font-size: 1.25rem;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .header-actions .btn {
+                flex: 1;
+                min-width: auto;
+            }
+        }
+
+        /* Smooth transitions */
+        * {
+            transition: background-color var(--transition-speed), 
+                        color var(--transition-speed),
+                        transform var(--transition-speed),
+                        box-shadow var(--transition-speed);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed {% block body_class %}{% block bodyclass %}{% endblock %}{% endblock %}">
+
+{% block body %}
+<button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+    <i class="fas fa-bars"></i>
+</button>
+
+<div class="wrapper" id="mainWrapper">
+    {% block nav_sidebar %}
+        {% include './_main_sidebar.html' %}
+    {% endblock %}
+
+    {% block content_wrapper %}
+    <div class="content-wrapper">
+
+
+        {% block content_outer %}
+        <section class="content">
+            {% block messages %}
+                {% if messages %}
+                    <div class="messages-container mb-4">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endblock %}
+
+            {% block content_block_wrap %}
+                {% block content %}{% endblock %}
+            {% endblock %}
+        </section>
+        {% endblock %}
+    </div>
+    {% endblock content_wrapper %}
+</div>
+
+<script>
+    // Mobile menu toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mainWrapper = document.getElementById('mainWrapper');
+        const sidebar = document.querySelector('.main-sidebar');
+
+        if (mobileMenuToggle && mainWrapper && sidebar) {
+            mobileMenuToggle.addEventListener('click', function() {
+                mainWrapper.classList.toggle('sidebar-open');
+                sidebar.classList.toggle('sidebar-mobile-open');
+                
+                // Update icon
+                const icon = this.querySelector('i');
+                if (mainWrapper.classList.contains('sidebar-open')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    if (mainWrapper.classList.contains('sidebar-open') &&
+                        !sidebar.contains(event.target) &&
+                        !mobileMenuToggle.contains(event.target)) {
+                        mainWrapper.classList.remove('sidebar-open');
+                        sidebar.classList.remove('sidebar-mobile-open');
+                        const icon = mobileMenuToggle.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    mainWrapper.classList.remove('sidebar-open');
+                    sidebar.classList.remove('sidebar-mobile-open');
+                    const icon = mobileMenuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        }
+    });
+</script>
+{% endblock body %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
+{% endblock %}
+
+{% block extra_foot %}{% endblock %}
+
+</body>
+</html>

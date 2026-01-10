@@ -1,0 +1,43 @@
+{% extends "sceleton/base.html" %}
+
+{% load static %}
+
+
+{% block content %}
+<div class="card card-danger">
+  <div class="card-header">
+    <h3 class="card-title">
+      Confirm deletion
+    </h3>
+  </div>
+
+  <div class="card-body">
+    <p>
+      You are about to delete the following report:
+    </p>
+
+    <ul>
+      <li><strong>Department:</strong> {{ report.department }}</li>
+      <li><strong>Period:</strong> {{ report.period }}</li>
+      <li><strong>Status:</strong> {{ report.get_status_display }}</li>
+    </ul>
+
+    <p class="text-danger font-weight-bold">
+      This action cannot be undone.
+    </p>
+  </div>
+
+  <div class="card-footer">
+    <form method="post">
+      {% csrf_token %}
+      <a href="{% url 'reporting:reporting_home' %}"
+         class="btn btn-secondary">
+        Cancel
+      </a>
+      <button type="submit" class="btn btn-danger">
+        Delete permanently
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "sceleton/base.html" %}
+{% load static %}
+{% load reporting_extras %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="mb-4">
+    <h2 class="font-weight-bold">
+      {{ department.name }} — {{ year }}
+    </h2>
+    <p class="text-muted">
+      Department performance overview (monthly, quarterly, half-year, annual).
+    </p>
+  </div>
+
+  <form method="get" class="mb-3">
+    <select name="year" class="form-control w-auto d-inline"
+            onchange="this.form.submit()">
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <div class="card card-outline card-primary">
+    <div class="card-body table-responsive p-0">
+      <table class="table table-bordered table-hover">
+
+        <!-- ================= HEADER ================= -->
+        <thead class="thead-light">
+          <tr>
+            <th class="sticky-col" style="min-width:220px;">Metric</th>
+
+            <th>Jan</th><th>Feb</th><th>Mar</th><th class="bg-light">Q1</th>
+            <th>Apr</th><th>May</th><th>Jun</th><th class="bg-light">Q2</th>
+            <th class="bg-info text-white">H1</th>
+
+            <th>Jul</th><th>Aug</th><th>Sep</th><th class="bg-light">Q3</th>
+            <th>Oct</th><th>Nov</th><th>Dec</th><th class="bg-light">Q4</th>
+            <th class="bg-info text-white">H2</th>
+
+            <th class="bg-secondary text-white">Annual</th>
+          </tr>
+        </thead>
+
+        <!-- ================= BODY ================= -->
+        <tbody>
+        {% for name, data in metrics.items %}
+          <tr>
+            <td class="sticky-col font-weight-bold">
+              {{ name }}<br>
+              <small class="text-muted">{{ data.unit }}</small>
+            </td>
+
+            <!-- Q1 -->
+            <td>{{ data.months.1|default:"—" }}</td>
+            <td>{{ data.months.2|default:"—" }}</td>
+            <td>{{ data.months.3|default:"—" }}</td>
+            <td class="bg-light font-weight-bold">{{ data.quarters.1|default:"—" }}</td>
+
+            <!-- Q2 -->
+            <td>{{ data.months.4|default:"—" }}</td>
+            <td>{{ data.months.5|default:"—" }}</td>
+            <td>{{ data.months.6|default:"—" }}</td>
+            <td class="bg-light font-weight-bold">{{ data.quarters.2|default:"—" }}</td>
+            <td class="bg-info text-white font-weight-bold">{{ data.H1|default:"—" }}</td>
+
+            <!-- Q3 -->
+            <td>{{ data.months.7|default:"—" }}</td>
+            <td>{{ data.months.8|default:"—" }}</td>
+            <td>{{ data.months.9|default:"—" }}</td>
+            <td class="bg-light font-weight-bold">{{ data.quarters.3|default:"—" }}</td>
+
+            <!-- Q4 -->
+            <td>{{ data.months.10|default:"—" }}</td>
+            <td>{{ data.months.11|default:"—" }}</td>
+            <td>{{ data.months.12|default:"—" }}</td>
+            <td class="bg-light font-weight-bold">{{ data.quarters.4|default:"—" }}</td>
+            <td class="bg-info text-white font-weight-bold">{{ data.H2|default:"—" }}</td>
+
+            <!-- Annual -->
+            <td class="bg-secondary text-white font-weight-bold">
+              {{ data.annual|floatformat:2 }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="21" class="text-center text-muted">
+              No submitted data available.
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 2;
+}
+thead .sticky-col { z-index: 3; }
+td, th { white-space: nowrap; vertical-align: middle; }
+</style>
+{% endblock %}
